@@ -1,0 +1,141 @@
+{
+  "name": "Bitlade: Telegram bot sells access (invoice → invite link on paid)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Sell access to a private Telegram group\n1. Make a bot with @BotFather, add it to your private group as an admin (\"Invite users\").\n2. Add your Telegram credential to **On /buy** and **Send link** / **Send invite**.\n3. In **Create invite link**, replace `BOT_TOKEN` and `GROUP_CHAT_ID`.\n4. Add the *Bitlade API* credential (start with a `tp_test_` key) and set price in **Create payment link**.\n5. **Bitlade Trigger**: add the webhook secret, copy its Production URL into Console > Developers > Webhooks.\n\nEach invite link works for one person only (member_limit 1).",
+        "height": 340,
+        "width": 460
+      },
+      "id": "7c1d4d3f-2b2f-4b54-8d12-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-160, -340]
+    },
+    {
+      "parameters": { "updates": ["message"], "additionalFields": {} },
+      "id": "7c1d4d3f-2b2f-4b54-8d12-000000000002",
+      "name": "On /buy",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 60],
+      "webhookId": "b1a7e0de-0000-4000-8000-000000000002"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            { "id": "c1", "leftValue": "={{ $json.message.text }}", "rightValue": "/buy", "operator": { "type": "string", "operation": "startsWith" } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c1d4d3f-2b2f-4b54-8d12-000000000003",
+      "name": "Is /buy?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [220, 60]
+    },
+    {
+      "parameters": {
+        "resource": "invoice",
+        "operation": "create",
+        "amount": "10",
+        "currency": "USD",
+        "additionalFields": {
+          "description": "VIP group access (30 days)",
+          "order_id": "={{ 'tg-' + $json.message.chat.id + '-' + $json.message.message_id }}",
+          "metadata": "={{ JSON.stringify({ telegram_chat_id: $json.message.chat.id }) }}"
+        }
+      },
+      "id": "7c1d4d3f-2b2f-4b54-8d12-000000000004",
+      "name": "Create payment link",
+      "type": "n8n-nodes-bitlade.bitlade",
+      "typeVersion": 1,
+      "position": [440, 40]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('On /buy').item.json.message.chat.id }}",
+        "text": "=Pay here with crypto: {{ $json.checkout_url }}\nYou get your invite link as soon as the payment is confirmed.",
+        "additionalFields": { "appendAttribution": false }
+      },
+      "id": "7c1d4d3f-2b2f-4b54-8d12-000000000005",
+      "name": "Send link",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [660, 40]
+    },
+    {
+      "parameters": { "events": ["invoice.paid", "invoice.overpaid"], "livemode": "any" },
+      "id": "7c1d4d3f-2b2f-4b54-8d12-000000000006",
+      "name": "Bitlade Trigger",
+      "type": "n8n-nodes-bitlade.bitladeTrigger",
+      "typeVersion": 1,
+      "position": [0, 320],
+      "webhookId": "b1a7e0de-0000-4000-8000-000000000003"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            { "id": "c2", "leftValue": "={{ $json.data.metadata.telegram_chat_id }}", "rightValue": "", "operator": { "type": "string", "operation": "exists", "singleValue": true } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c1d4d3f-2b2f-4b54-8d12-000000000007",
+      "name": "From the bot?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [220, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/botBOT_TOKEN/createChatInviteLink",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "chat_id", "value": "GROUP_CHAT_ID" },
+            { "name": "member_limit", "value": "1" },
+            { "name": "name", "value": "={{ $json.data.id }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7c1d4d3f-2b2f-4b54-8d12-000000000008",
+      "name": "Create invite link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Bitlade Trigger').item.json.data.metadata.telegram_chat_id }}",
+        "text": "=Payment received, thank you. Your invite link (one use): {{ $json.result.invite_link }}",
+        "additionalFields": { "appendAttribution": false }
+      },
+      "id": "7c1d4d3f-2b2f-4b54-8d12-000000000009",
+      "name": "Send invite",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [660, 300]
+    }
+  ],
+  "connections": {
+    "On /buy": { "main": [[{ "node": "Is /buy?", "type": "main", "index": 0 }]] },
+    "Is /buy?": { "main": [[{ "node": "Create payment link", "type": "main", "index": 0 }], []] },
+    "Create payment link": { "main": [[{ "node": "Send link", "type": "main", "index": 0 }]] },
+    "Bitlade Trigger": { "main": [[{ "node": "From the bot?", "type": "main", "index": 0 }]] },
+    "From the bot?": { "main": [[{ "node": "Create invite link", "type": "main", "index": 0 }], []] },
+    "Create invite link": { "main": [[{ "node": "Send invite", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

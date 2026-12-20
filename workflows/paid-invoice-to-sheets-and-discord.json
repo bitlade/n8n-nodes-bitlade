@@ -1,0 +1,70 @@
+{
+  "name": "Bitlade: paid invoice → Google Sheets row + Discord message",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Paid invoice → Sheets + Discord\n1. Open **Bitlade Trigger**, add the *Bitlade Webhook API* credential (secret from Console > Developers > Webhooks).\n2. Copy the trigger's **Production URL** into Console > Developers > Webhooks.\n3. Pick your spreadsheet in **Add row** (columns: Date, Invoice, Order, Amount, Currency, Paid with, Mode).\n4. Paste your Discord channel webhook URL in **Discord**. For Slack, swap that node for a Slack node.\n5. Activate, then test with a `tp_test_` invoice and **Simulate payment**.",
+        "height": 300,
+        "width": 420
+      },
+      "id": "6b0c3c2e-1a1e-4a43-9c01-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-120, -260]
+    },
+    {
+      "parameters": { "events": ["invoice.paid", "invoice.overpaid"], "livemode": "any" },
+      "id": "6b0c3c2e-1a1e-4a43-9c01-000000000002",
+      "name": "Bitlade Trigger",
+      "type": "n8n-nodes-bitlade.bitladeTrigger",
+      "typeVersion": 1,
+      "position": [0, 120],
+      "webhookId": "b1a7e0de-0000-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "url", "value": "" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Sheet1" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.created_at }}",
+            "Invoice": "={{ $json.data.id }}",
+            "Order": "={{ $json.data.order_id }}",
+            "Amount": "={{ $json.data.amount }}",
+            "Currency": "={{ $json.data.currency }}",
+            "Paid with": "={{ $json.data.payment ? $json.data.payment.asset : '' }}",
+            "Mode": "={{ $json.livemode ? 'live' : 'test' }}"
+          },
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "6b0c3c2e-1a1e-4a43-9c01-000000000003",
+      "name": "Add row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [240, 40]
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=Paid: {{ $('Bitlade Trigger').item.json.data.amount }} {{ $('Bitlade Trigger').item.json.data.currency }} · invoice {{ $('Bitlade Trigger').item.json.data.id }}{{ $('Bitlade Trigger').item.json.data.order_id ? ' · order ' + $('Bitlade Trigger').item.json.data.order_id : '' }}{{ $('Bitlade Trigger').item.json.livemode ? '' : ' (test)' }}",
+        "options": {}
+      },
+      "id": "6b0c3c2e-1a1e-4a43-9c01-000000000004",
+      "name": "Discord",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [480, 40]
+    }
+  ],
+  "connections": {
+    "Bitlade Trigger": { "main": [[{ "node": "Add row", "type": "main", "index": 0 }]] },
+    "Add row": { "main": [[{ "node": "Discord", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
