@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 133 133" role="img" aria-label="Bitlade symbol">
   <title>Bitlade symbol</title>
   <g fill="#FFCC00" fill-rule="evenodd">
-    <g transform="translate(5 10)">
+    <g transform="translate(8 10)">
     <path id="symbol" d="M0 0 H30 C46.57 0 60 13.43 60 30 C60 36 57.4 41.1 52.3 44.5 L0 79 Z M0 92 L77.7 40.5 C90.4 32.1 107 36.9 116.3 51 C120.5 57.4 123 66.4 123 76.5 C123 96.66 106.66 113 86.5 113 H0 Z"/>
     </g>
   </g>

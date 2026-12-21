@@ -1,0 +1,30 @@
+# Publishes n8n-nodes-bitlade to npm on a tag v*, with npm Trusted Publishing (OIDC) and provenance.
+# One-time: npmjs.com > n8n-nodes-bitlade > Settings > Trusted Publisher > GitHub Actions: org bitlade, repo n8n-nodes-bitlade, workflow publish.yml.
+# The very first publish of the package needs a short-lived NPM_TOKEN secret (a Trusted Publisher can only be added to an existing package).
+name: publish
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm test
+      - name: Tag matches package version
+        run: '[ "${GITHUB_REF_NAME#v}" = "$(node -p "require(''./package.json'').version")" ]'
+      - name: Publish
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then export NODE_AUTH_TOKEN="$NPM_TOKEN"; else unset NODE_AUTH_TOKEN; fi
+          npm publish --provenance --access public
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-bitlade",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "n8n nodes for Bitlade, the non-custodial crypto payment gateway: create invoices and payment links, and trigger workflows on signed payment webhooks.",
   "keywords": [
     "n8n-community-node-package",
@@ -12,10 +12,11 @@
     "invoice"
   ],
   "license": "MIT",
-  "homepage": "https://github.com/bitlade/n8n-nodes-bitlade#readme",
+  "homepage": "https://docs.bitlade.com/n8n",
   "author": {
     "name": "Bitlade",
-    "email": "support@bitlade.com"
+    "email": "support@bitlade.com",
+    "url": "https://bitlade.com"
   },
   "repository": {
     "type": "git",
@@ -60,5 +61,8 @@
   },
   "bugs": {
     "url": "https://github.com/bitlade/n8n-nodes-bitlade/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
