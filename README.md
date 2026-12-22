@@ -1,7 +1,7 @@
 # n8n-nodes-bitlade
 
 n8n community nodes for [Bitlade](https://bitlade.com), the non-custodial crypto payment gateway.
-Fee 0.8% per payment with network fees included (minimum fee $0.25). Payments from $1 ($10 on BTC and ETH). 11 networks. No KYC to start.
+Fee 0.8% per payment with network fees included (minimum fee $0.25). Payments from $1 ($10 on BTC and ETH). 8 networks. No KYC to start.
 
 | Node | What it does |
 |---|---|
