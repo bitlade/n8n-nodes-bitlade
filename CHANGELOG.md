@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2 (2026-12-23)
+- Test fix: the bad-signature test always changes the signature (it could match by chance). No change to the node code.
+
 ## 0.2.1 (2026-12-22)
 - Network list updated: 8 networks.
 

@@ -28,7 +28,7 @@ test('valid paid event starts the workflow', async () => {
 	assert.strictEqual(r.workflowData[0][0].json.data.id, 'inv_1');
 });
 test('bad signature gets 401 and does not start', async () => {
-	const { self, res } = ctx(paid, sig(paid).replace(/v1=./, 'v1=0'));
+	const { self, res } = ctx(paid, sig(paid).replace(/v1=(.)/, (_, c) => `v1=${c === '0' ? '1' : '0'}`));
 	const r = await new BitladeTrigger().webhook.call(self);
 	assert.strictEqual(res.code, 401);
 	assert.deepStrictEqual(r, { noWebhookResponse: true });

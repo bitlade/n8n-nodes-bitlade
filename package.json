@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-bitlade",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "n8n nodes for Bitlade, the non-custodial crypto payment gateway: create invoices and payment links, and trigger workflows on signed payment webhooks.",
   "keywords": [
     "n8n-community-node-package",
